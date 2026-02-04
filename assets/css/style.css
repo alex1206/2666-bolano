@@ -1,0 +1,465 @@
+/* ============================================
+           DESIGN SYSTEM / CSS VARIABLES
+           Based on PRD Section 3.1 Color Palette
+           All colors reference the novel's atmospheres:
+           - Desert: Santa Teresa landscape
+           - Blood: Violence/crime section
+           - Factory: Night shifts/industrial
+           - Ivory: Academic/literary sections
+           - Void: Crime section dark mode - abyss
+           ============================================ */
+        :root {
+            /* Core atmospheric colors */
+            --desert-sand: #D4C4A8;       /* Primary background - Santa Teresa desert */
+            --blood-red: #8B0000;         /* Accent for crimes section - violence */
+            --factory-grey: #2F4F4F;      /* Amalfitano section - night factories */
+            --ivory-page: #FFFFF0;        /* Critics section - paper/academic */
+            --void-black: #0A0A0A;        /* Crime section dark mode - abyss */
+
+            /* Text hierarchy */
+            --text-primary: #2C2416;      /* Dark brown - primary readability */
+            --text-muted: #8B7355;        /* Light brown - secondary info */
+            --accent-gold: #C9A227;       /* Archimboldi section - historical */
+
+            /* Animation easings (PRD 3.3) */
+            --ease-literary: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --ease-sharp: cubic-bezier(0.77, 0, 0.175, 1);
+            --ease-float: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background-color: var(--desert-sand);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+            /* Prevent horizontal scroll during section transitions */
+        }
+
+        /* ============================================
+           TYPOGRAPHY UTILITIES
+           ============================================ */
+
+        /**
+         * Vertical Title for "2666"
+         * Uses writing-mode: vertical-rl (CSS Writing Modes Level 3)
+         * Creates the mysterious tower-like appearance of the number
+         * Font: MedievalSharp for gothic/historical feel
+         */
+        .vertical-title {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-family: 'MedievalSharp', cursive;
+            font-size: clamp(100px, 20vw, 300px); /* Responsive scaling */
+            line-height: 0.8;
+            color: var(--text-primary);
+            opacity: 0.9;
+            letter-spacing: -0.1em;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        /* ============================================
+           NAVIGATION SYSTEM
+           Left sidebar (desktop) / Bottom bar (mobile)
+           Represents the 5 parts of the novel + Home
+           ============================================ */
+
+        .nav-sidebar {
+            position: fixed;
+            left: 32px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /**
+         * Navigation Dots
+         * Circular indicators with connection lines in novel structure
+         * Active state: Blood red (thematic link to violence/mystery)
+         */
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            opacity: 0.4;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-literary);
+            position: relative;
+        }
+
+        .nav-dot:hover, .nav-dot.active {
+            opacity: 1;
+            transform: scale(1.5);
+            background: var(--blood-red); /* Active section highlight */
+        }
+
+        /* Tooltip showing section title on hover */
+        .nav-dot::after {
+            content: attr(data-title);
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Courier Prime', monospace;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            color: var(--text-primary);
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+        }
+
+        /* ============================================
+           SECTION MANAGEMENT
+           SPA (Single Page Application) architecture
+           Each section represents one part of the novel
+           Only one section visible at a time
+           ============================================ */
+
+        .section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            opacity: 0;
+            pointer-events: none; /* Prevent interaction when hidden */
+            /* transition: opacity 0.8s ease;  Removed for GSAP control */
+            z-index: 1;
+            /* Hardware acceleration hints */
+            will-change: opacity;
+        }
+
+        .section.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* Hero Section Specific Background
+           Radial gradient creates "oasis" focal point
+           repeating-radial-gradient creates subtle texture (sand/dust) */
+        .hero-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(212,196,168,0.2) 0%, rgba(212,196,168,1) 70%),
+                        repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 20px, rgba(139,0,0,0.03) 20px, rgba(139,0,0,0.03) 21px);
+        }
+
+        /* ============================================
+           PART 2: AMALFITANO - The Clothesline
+           Visual metaphor: Hanging geometry book exposed to elements
+           Technical implementation: CSS 3D transforms + Physics simulation
+           ============================================ */
+
+        /**
+         * Clothesline Wire
+         * Gradient creates depth illusion (fades at edges)
+         */
+        .clothesline {
+            position: relative;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #8B7355, transparent);
+            margin: 100px 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /**
+         * Book Page Component
+         * 3D transform context for flip animation
+         * Dynamic rotation using CSS variables (--rotation)
+         */
+        .book-page {
+            position: absolute;
+            width: 120px;
+            height: 160px;
+            background: var(--ivory-page);
+            border: 1px solid #d4c4a8;
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.15);
+            transform-origin: top center; /* Anchor point: clothesline clip */
+            cursor: pointer;
+            transition: transform 0.6s var(--ease-float);
+            transform-style: preserve-3d; /* Enable 3D for children */
+            font-family: 'Courier Prime', monospace;
+            font-size: 10px;
+            padding: 10px;
+            color: var(--text-primary);
+        }
+
+        .book-page:hover {
+            z-index: 100; /* Bring to front on hover */
+        }
+
+        /**
+         * Flip State: JavaScript toggles this class
+         * Rotates 180deg on Y-axis (flips over)
+         * Maintains base rotation (--rotation) to keep hanging angle
+         */
+        .book-page.flipped {
+            transform: rotateY(180deg) rotate(var(--rotation)) !important;
+        }
+
+        /* Front face: Geometric theorem */
+        .page-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Hide when flipped */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* Back face: Amalfitano's thoughts */
+        .page-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            transform: rotateY(180deg); /* Pre-flipped for back side */
+            background: #f5f5dc;
+            font-family: 'Crimson Text', serif;
+            font-size: 11px;
+            line-height: 1.4;
+            display: flex;
+            align-items: center;
+            padding: 15px;
+        }
+
+        /**
+         * Continuous Sway Animation
+         * Simulates wind breeze on hanging papers
+         * Uses CSS variable --rotation for individual variation
+         */
+        @keyframes sway {
+            0%, 100% { transform: rotate(var(--rotation)) translateY(0px); }
+            50% { transform: rotate(calc(var(--rotation) + 3deg)) translateY(-5px); }
+        }
+
+        .swaying {
+            animation: sway 4s var(--ease-float) infinite;
+        }
+
+        /* ============================================
+           PART 4: CRIMES - The Archive
+           List文学 implementation
+           Monospace typography for documentary feel
+           ============================================ */
+
+        .crime-record {
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            line-height: 2.2;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding: 0 10px; /* Adjusted padding */
+            transition: all 0.3s;
+            cursor: default;
+            height: 60px; /* Fixed height for virtual scroll */
+            display: flex;
+            align-items: center; /* Vertically center content */
+            overflow: hidden;
+            white-space: nowrap; /* Prevent wrapping */
+        }
+
+        .crime-record:hover {
+            background: rgba(139,0,0,0.05); /* Subtle blood tint on hover */
+            padding-left: 10px; /* Indentation effect */
+        }
+
+        /* 
+         * Escape Button (Fixed Position)
+         * Appears after scrolling in crimes section
+         * Styled as emergency exit/redemption portal
+         */
+        .escape-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: var(--blood-red);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(139,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .escape-btn.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .escape-btn:hover {
+            transform: scale(1.1);
+            background: #600;
+        }
+
+        /* ============================================
+           PART 3: FATE - Glitch Aesthetics
+           Film Noir / Cyberpunk visual treatment
+           RGB split effect on title
+           ============================================ */
+
+        .glitch {
+            position: relative;
+            color: white;
+        }
+
+        /* Pseudo-elements for RGB channel split */
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1; /* Magenta channel */
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+            clip-path: inset(0 0 0 0); /* Full reveal initially */
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9; /* Cyan channel */
+            animation: glitch-anim2 2s infinite linear alternate-reverse;
+        }
+
+        /* Random clip-path animations create tearing effect */
+        @keyframes glitch-anim {
+            0% { clip-path: inset(40% 0 61% 0); }
+            20% { clip-path: inset(92% 0 1% 0); }
+            40% { clip-path: inset(43% 0 1% 0); }
+            60% { clip-path: inset(25% 0 58% 0); }
+            80% { clip-path: inset(54% 0 7% 0); }
+            100% { clip-path: inset(58% 0 43% 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip-path: inset(65% 0 25% 0); }
+            20% { clip-path: inset(12% 0 81% 0); }
+            40% { clip-path: inset(83% 0 13% 0); }
+            60% { clip-path: inset(5% 0 63% 0); }
+            80% { clip-path: inset(36% 0 42% 0); }
+            100% { clip-path: inset(91% 0 8% 0); }
+        }
+
+        /* ============================================
+           GEOMETRIC SHAPES (for Amalfitano section)
+           Pure CSS implementations of math theorems
+           ============================================ */
+
+        .geo-shape {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--text-primary);
+        }
+
+        .triangle {
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 52px solid var(--text-primary);
+        }
+
+        /* ============================================
+           SCROLLBAR STYLING
+           Consistent with desert/desaturated theme
+           ============================================ */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 4px;
+        }
+
+        /* Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--text-muted) transparent;
+        }
+
+        /* ============================================
+           RESPONSIVE BREAKPOINTS
+           ============================================ */
+
+        @media (max-width: 768px) {
+            .vertical-title {
+                font-size: 120px;
+            }
+
+            .nav-sidebar {
+                left: 10px !important; /* Prevent cutoff on small screens */
+            }
+
+            /* ESC button repositioning for mobile */
+            .escape-btn {
+                bottom: 80px; /* Above bottom nav bar */
+                right: 20px;
+                padding: 12px 20px;
+                font-size: 12px;
+            }
+
+            /* Reduce book page size on mobile */
+            .book-page {
+                width: 100px;
+                height: 130px;
+            }
+        }
+
+        /* ============================================
+           UTILITY ANIMATIONS
+           ============================================ */
+
+        /* Floating particles for hero section */
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(30px, -30px); }
+            66% { transform: translate(-20px, 20px); }
+        }
+
+        /* Shine effect for noir section */
+        @keyframes shine {
+            0% { transform: translateX(-100%) skewX(-15deg); }
+            100% { transform: translateX(100%) skewX(-15deg); }
+        }
+
+        /* Highlight animation class (applied via JS) */
+        .animate-shine {
+            animation: shine 1s ease-in-out;
+        }

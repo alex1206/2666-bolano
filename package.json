@@ -1,0 +1,14 @@
+{
+  "name": "2666-bolano",
+  "version": "1.0.0",
+  "description": "2666 Web App with AI Chat",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
